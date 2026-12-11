@@ -1,7 +1,7 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 #include <minecraft:fog.glsl>
 #endif
 
@@ -11,7 +11,7 @@
 
 uniform sampler2D Sampler0;
 
-#if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+#ifdef AFFECTED_BY_FOG_AND_LIGHT
 layout(location = 0) in float sphericalVertexDistance;
 layout(location = 1) in float cylindricalVertexDistance;
 #endif
@@ -25,19 +25,12 @@ layout(location = 0) out vec4 fragColor;
 #endif
 
 vec4 calculateFinalColor(vec4 color) {
+    #ifdef AFFECTED_BY_FOG_AND_LIGHT
+    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+    #endif
+
     #ifdef OIT_ACCUMULATE
     color = sampleColorForAccumulation(color);
-    #endif
-
-    #if !defined(IS_SEE_THROUGH) && !defined(IS_GUI)
-
-    #ifdef OIT_ACCUMULATE
-    vec4 fogColor = vec4(FogColor.rgb * color.a, FogColor.a);
-    #else
-    vec4 fogColor = FogColor;
-    #endif
-
-    color = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, fogColor);
     #endif
 
     return color;
@@ -59,7 +52,7 @@ void main() {
     #ifdef OIT_ALPHA_ONLY
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
-        #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
+        #ifdef AFFECTED_BY_FOG_AND_LIGHT
         if (cylindricalVertexDistance < 800)
         #endif
             discardControlGLPos(gl_FragCoord.xy, glpos);

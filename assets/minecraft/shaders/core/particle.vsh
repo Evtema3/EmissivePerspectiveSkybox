@@ -12,15 +12,19 @@ layout(location = 1) in vec2 UV0;
 layout(location = 2) in vec4 Color;
 layout(location = 3) in ivec2 UV2;
 
+#ifndef OIT_ALPHA_ONLY
 uniform sampler2D Sampler2;
+#endif
 
 layout(location = 0) out float sphericalVertexDistance;
 layout(location = 1) out float cylindricalVertexDistance;
 layout(location = 2) out vec2 texCoord0;
 layout(location = 3) out vec4 vertexColor;
-layout(location = 4) out vec4 lightColor;
-layout(location = 5) out vec4 maxLightColor;
-layout(location = 6) out vec4 glpos;
+layout(location = 4) out vec4 glpos;
+#ifndef OIT_ALPHA_ONLY
+layout(location = 5) out vec4 lightColor;
+layout(location = 6) out vec4 maxLightColor;
+#endif
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
@@ -29,7 +33,9 @@ void main() {
     cylindricalVertexDistance = fog_cylindrical_distance(Position);
     texCoord0 = UV0;
     vertexColor = Color;
+#ifndef OIT_ALPHA_ONLY
     lightColor = sample_lightmap(Sampler2, UV2);
     maxLightColor = sample_lightmap(Sampler2, ivec2(240.0, 240.0));
+#endif
     glpos = gl_Position;
 }
