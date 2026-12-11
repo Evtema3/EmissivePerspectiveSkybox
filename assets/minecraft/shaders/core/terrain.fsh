@@ -68,7 +68,7 @@ vec4 calculateFinalColor(vec4 color) {
 
     if (backgroundFogValue > 0.0 || chunkVisibility < 1.0) {
         #ifdef IMPROVED_FOG
-        vec3 backgroundColor = FogColor.rgb // sampleBackgroundColor(ivec2(gl_FragCoord.xy));
+        vec3 backgroundColor = FogColor.rgb; // sampleBackgroundColor(ivec2(gl_FragCoord.xy));
         // yeah so i kinda nuked improved fog, sorry :(
         // if you sample the sky color then it's just gonna be black, and it needs to be black for glass to look correct
         // so fogcolor is kind of the only option rly
