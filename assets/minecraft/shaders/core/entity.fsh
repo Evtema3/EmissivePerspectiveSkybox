@@ -112,6 +112,8 @@ void main() {
     if (color.a < 0.15) discard; // Hide spectators (oh dear I hope this doesn't break anything else!)
 
     #ifdef OIT_ALPHA_ONLY
+    float alpha = textureLod(Sampler0, texCoord0, 0.0).a * 255.0;
+    color.a = remap_alpha(alpha) / 255.0;
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);

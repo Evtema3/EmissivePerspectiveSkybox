@@ -77,6 +77,8 @@ void main() {
     #endif
 
     #ifdef OIT_ALPHA_ONLY
+    float alpha = color.a * 255.0;
+	color.a = remap_alpha(alpha) / 255.0;
     executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
     #else
     fragColor = calculateFinalColor(color);
